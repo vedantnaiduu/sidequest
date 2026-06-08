@@ -2,7 +2,8 @@
 
 import { LiveEvent } from "@/types"
 import { motion } from "framer-motion"
-import { MapPin, Calendar, Ticket, ExternalLink, Sparkles } from "lucide-react"
+import { MapPin, Calendar, Ticket, ExternalLink, Sparkles, Check, Plus } from "lucide-react"
+import { usePlayer, toggleGoing } from "@/lib/player-store"
 
 interface Props {
   event: LiveEvent
@@ -35,6 +36,17 @@ function whenBadge(days: number): string {
 export default function EventCard({ event, index = 0 }: Props) {
   const cat = categoryStyle[event.category] ?? categoryStyle.other
   const soon = whenBadge(event.daysFromNow)
+
+  const { player } = usePlayer()
+  const going = player.goingEventIds.includes(event.id)
+  const isNight = event.category === "nightlife"
+
+  function onGoing(e: React.MouseEvent) {
+    // The whole card is a ticket link — don't navigate when toggling Going.
+    e.preventDefault()
+    e.stopPropagation()
+    toggleGoing(event.id, isNight)
+  }
 
   return (
     <motion.a
@@ -78,6 +90,21 @@ export default function EventCard({ event, index = 0 }: Props) {
             {event.distanceNote}
           </span>
         )}
+
+        {/* Going toggle — awards attend XP without leaving the page */}
+        <button
+          onClick={onGoing}
+          aria-pressed={going}
+          aria-label={going ? "Going — tap to undo" : "Mark going (+25 XP)"}
+          className={`absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur transition-colors ${
+            going
+              ? "bg-violet-600 text-white hover:bg-violet-500"
+              : "bg-black/60 text-white border border-white/20 hover:bg-black/80"
+          }`}
+        >
+          {going ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+          Going
+        </button>
       </div>
 
       {/* Body */}

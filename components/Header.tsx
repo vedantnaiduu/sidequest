@@ -2,10 +2,12 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Compass, MapPin } from "lucide-react"
+import { Compass, Flame, MapPin } from "lucide-react"
+import { usePlayer } from "@/lib/player-store"
 
 export default function Header() {
   const pathname = usePathname()
+  const { player, level } = usePlayer()
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800">
